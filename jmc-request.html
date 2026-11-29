@@ -72,7 +72,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-alig
 <div class="eyebrow">JMC Sales · Vehicle Release</div>
 <h1>New Vehicle Release Request</h1>
 <p class="sub">For brand new units about to be released. Fill in the vehicle details and tick what you need.</p>
-<div class="note rem"><span>⏰</span><div><b>Reminders</b><ol><li>Please make sure that you give the <b>correct vehicle model, type, and conduction sticker</b>.</li><li>Submit your request at least <b>3 days before</b> the scheduled release.</li></ol></div></div>
+<div class="note rem"><span>⏰</span><div><b>Reminders</b><ol><li>Please make sure that you give the <b>correct vehicle model, type, and conduction sticker</b>.</li><li>Ideally, we need at least <b>3 days</b> to prepare the vehicle for release. But if the customer wants it released sooner, please give us at least <b>1 day</b>.</li></ol></div></div>
 </div></header>
 <div class="wrap" id="app">
 
@@ -113,7 +113,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-alig
 </div>
 
 <div class="card"><h2><i>4</i>Release details</h2>
-<label for="dt">Scheduled release date</label><input id="dt" type="date"><div class="hint">Requests must be sent at least 3 days before the scheduled release.</div><div class="note hide" id="w_dt"><span>⚠️</span><span>This is less than 3 days away. The team may not be able to prepare it in time, but you can still send the request.</span></div><div class="err" id="e_dt"></div>
+<label for="dt">Scheduled release date</label><input id="dt" type="date"><div class="hint">We ideally need 3 days to prepare the vehicle. The minimum is 1 day.</div><div class="note hide" id="w_dt"><span>⚠️</span><span>Less than 3 days to prepare. We need at least 1 day, so please send the request now.</span></div><div class="err" id="e_dt"></div>
 </div>
 <div class="err" id="e_send" style="text-align:center"></div><button class="btn" id="send">Review &amp; send request</button>
 </div>
@@ -125,7 +125,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-alig
 const $=id=>document.getElementById(id),CONFIG={formEndpoint:"https://script.google.com/macros/s/AKfycbwW9KP7UNS3PfQp1Mepb1RwaA1FJC-rXkWJLQp9Z3A0zKou-c7RVRClZGH-CYKSmN-INw/exec"};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 $("vt").onchange=()=>$("o_vt").classList.toggle("hide",$("vt").value!=="Other");
-const dt=$("dt"),t=new Date();t.setMinutes(t.getMinutes()-t.getTimezoneOffset());dt.min=t.toISOString().slice(0,10);const t3=new Date(t.getTime()+3*864e5),min3=t3.toISOString().slice(0,10);dt.value=min3;
+const dt=$("dt"),t=new Date();t.setMinutes(t.getMinutes()-t.getTimezoneOffset());dt.min=new Date(t.getTime()+864e5).toISOString().slice(0,10);const t3=new Date(t.getTime()+3*864e5),min3=t3.toISOString().slice(0,10);dt.value=min3;
 const warn=()=>$("w_dt").classList.toggle("hide",!dt.value||dt.value>=min3);dt.onchange=dt.oninput=warn;
 ["tint","sten","fuel","seat","mat","wash","oth"].forEach(k=>$("c_"+k).onchange=e=>{e.target.closest(".tile").classList.toggle("on",e.target.checked);const o=$("o_"+k);if(o)o.classList.toggle("hide",!e.target.checked)});
 function fe(id,m){$("e_"+id).textContent=m||"";const i=$(id);if(i)i.classList.toggle("bad",!!m);return!m}
@@ -147,7 +147,7 @@ $("send").onclick=async()=>{
  if(fuel)reqs.push(`Fuel – ${$("ft").value}, ${$("fl").value} L`);if(seat)reqs.push("Install seat cover");if(mat)reqs.push("Install floor matting");if(wash)reqs.push("Carwashing");if(oth)reqs.push("Other (see notes)");
  window._ref=window._ref||("JMC-"+Date.now().toString(36).toUpperCase().slice(-6));const ref=window._ref;
  const veh=[$("vt").value==="Other"?"Other: "+$("vo").value.trim():$("vt").value,$("model").value.trim(),$("var").value.trim(),$("col").value.trim()].filter(Boolean).join(" · ");
- const msg=["JMC NEW VEHICLE REQUEST "+ref,"Requested by: "+$("sm").value.trim()+" ("+$("mob").value.trim()+")","Customer: "+($("cust").value.trim()||"-"),"Vehicle: "+veh,"Conduction sticker: "+U("cs"),"Requests:",...reqs.map(x=>"  - "+x),"Release date: "+dt.value+(dt.value<min3?" (LESS THAN 3 DAYS NOTICE)":""),"Notes: "+($("nt").value.trim()||"-")].join("\n");
+ const msg=["JMC NEW VEHICLE REQUEST "+ref,"Requested by: "+$("sm").value.trim()+" ("+$("mob").value.trim()+")","Customer: "+($("cust").value.trim()||"-"),"Vehicle: "+veh,"Conduction sticker: "+U("cs"),"Requests:",...reqs.map(x=>"  - "+x),"Release date: "+dt.value+(dt.value<min3?" (SHORT NOTICE - ACT IMMEDIATELY)":""),"Notes: "+($("nt").value.trim()||"-")].join("\n");
  const btn=$("send");btn.disabled=true;btn.textContent="Sending…";$("e_send").textContent="";
  let j=null;
  try{const r=await fetch(CONFIG.formEndpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({reference:ref,message:msg})});j=await r.json()}catch(err){j=null}
