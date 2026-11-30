@@ -167,9 +167,10 @@ $("send").onclick=async()=>{
  const st=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
  let off=false;try{off=localStorage.getItem("jmcinst")==="1"}catch(e){}
  if(st||off)return;
- const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/i.test(ua),and=/Android/i.test(ua);
- const A="<b>Android (Chrome):</b> tap the ⋮ menu, then <b>Add to Home screen</b>.",I="<b>iPhone (Safari):</b> tap the Share button, then <b>Add to Home Screen</b>.";
- $("inst_t").innerHTML=(ios?I:and?A:A+"<br>"+I)+"<br>Then open it from your Home Screen like an app.";
+ const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),and=/Android/i.test(ua);
+ const A="<b>Android (Chrome)"+(and?" – this phone":"")+":</b> tap the ⋮ menu, then <b>Add to Home screen</b>.";
+ const I="<b>iPhone / iPad (Safari)"+(ios?" – this phone":"")+":</b> tap the Share button <b>⬆</b>, then <b>Add to Home Screen</b>.";
+ $("inst_t").innerHTML=(ios?I+"<br>"+A:A+"<br>"+I)+"<br>Then open it from your Home Screen like an app.";
  $("inst").classList.remove("hide");
  $("inst_x").onclick=()=>{$("inst").classList.add("hide");try{localStorage.setItem("jmcinst","1")}catch(e){}};
 }catch(e){}})();
