@@ -21,7 +21,9 @@ input.bad,select.bad{border-color:#e53e3e}
 @media(max-width:480px){.row{grid-template-columns:1fr}}
 .err{color:#e04848;font-size:12.5px;min-height:16px;margin-top:3px}
 .hint{color:var(--mu);font-size:12px;margin-top:3px}
-.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:8px}
+.tiles{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.opt{margin-top:6px!important}
+textarea.bad{border-color:#e53e3e}
 .tile{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;border:1.5px solid var(--fb);cursor:pointer;margin:0;font-weight:600}
 .tile input{width:auto;margin-top:3px;accent-color:var(--red)}
 .tile small{display:block;font-weight:400;color:var(--mu);font-size:12px}
@@ -95,22 +97,19 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-alig
 
 <div class="card"><h2><i>3</i>What do you need?</h2>
 <div class="tiles">
-<label class="tile" data-k="tint"><input type="checkbox" id="c_tint"><span>Tinting<small>Window film</small></span></label>
-<label class="tile" data-k="sten"><input type="checkbox" id="c_sten"><span>Engine &amp; chassis stencils<small>Technician gets the numbers</small></span></label>
-<label class="tile" data-k="fuel"><input type="checkbox" id="c_fuel"><span>Fuel<small>Release fill-up</small></span></label>
-<label class="tile" data-k="seat"><input type="checkbox" id="c_seat"><span>Install seat cover<small>Seat covers</small></span></label>
-<label class="tile" data-k="mat"><input type="checkbox" id="c_mat"><span>Install floor matting<small>Floor mats</small></span></label>
-<label class="tile" data-k="wash"><input type="checkbox" id="c_wash"><span>Carwashing<small>Wash before release</small></span></label>
-<label class="tile" data-k="oth"><input type="checkbox" id="c_oth"><span>Other<small>Describe in notes</small></span></label>
-</div><div class="err" id="e_req"></div>
-
+<div class="ti"><label class="tile" data-k="tint"><input type="checkbox" id="c_tint"><span>Tinting<small>Window film</small></span></label>
 <div class="opt hide" id="o_tint"><div class="row"><div><label for="tc">Coverage</label><select id="tc"><option>Full set</option><option>Windshield only</option><option>Sides &amp; rear only</option></select></div>
-<div><label for="ts">Shade</label><select id="ts"><option>Light (35%)</option><option>Medium (20%)</option><option>Dark (5%)</option></select></div></div></div>
-
-
+<div><label for="ts">Shade</label><select id="ts"><option>Light (35%)</option><option>Medium (20%)</option><option>Dark (5%)</option></select></div></div></div></div>
+<div class="ti"><label class="tile" data-k="sten"><input type="checkbox" id="c_sten"><span>Engine &amp; chassis stencils<small>Technician gets the numbers</small></span></label></div>
+<div class="ti"><label class="tile" data-k="fuel"><input type="checkbox" id="c_fuel"><span>Fuel<small>Release fill-up</small></span></label>
 <div class="opt hide" id="o_fuel"><div class="row"><div><label for="ft">Fuel type</label><select id="ft"><option>Diesel</option><option>Gasoline</option></select></div>
-<div><label for="fl">Liters</label><input id="fl" type="number" min="1" max="100" value="20"><div class="err" id="e_fl"></div></div></div></div>
-<label for="nt">Notes <span style="font-weight:400;color:var(--mu)">(optional)</span></label><textarea id="nt" rows="3" placeholder="Anything else the team should know"></textarea>
+<div><label for="fl">Liters</label><input id="fl" type="number" min="1" max="100" value="20"><div class="err" id="e_fl"></div></div></div></div></div>
+<div class="ti"><label class="tile" data-k="seat"><input type="checkbox" id="c_seat"><span>Install seat cover<small>Seat covers</small></span></label></div>
+<div class="ti"><label class="tile" data-k="mat"><input type="checkbox" id="c_mat"><span>Install floor matting<small>Floor mats</small></span></label></div>
+<div class="ti"><label class="tile" data-k="wash"><input type="checkbox" id="c_wash"><span>Carwashing<small>Wash before release</small></span></label></div>
+<div class="ti"><label class="tile" data-k="oth"><input type="checkbox" id="c_oth"><span>Other<small>Tell us what you need</small></span></label>
+<div class="opt hide" id="o_oth"><label for="nt">Please specify</label><textarea id="nt" rows="3" maxlength="250" placeholder="Describe what you need"></textarea><div class="err" id="e_nt"></div></div></div>
+</div><div class="err" id="e_req"></div>
 </div>
 
 <div class="card"><h2><i>4</i>Release details</h2>
@@ -139,19 +138,21 @@ $("send").onclick=async()=>{
  fe("vo",$("vt").value==="Other"&&$("vo").value.trim().length<3?"Please describe the vehicle.":""),
  fe("model",$("model").value.trim().length<2?"Enter the model.":""),
  fe("cs",!/^[A-Z0-9]{5,7}$/.test(U("cs"))?"Enter a valid conduction sticker.":""),
+ fe("nt",oth&&$("nt").value.trim().length<3?"Please specify what you need.":""),
  fe("req",!(tint||sten||fuel||seat||mat||wash||oth)?"Tick at least one request.":""),
  fe("fl",fuel&&!(+$("fl").value>=1&&+$("fl").value<=100)?"Enter 1–100 liters.":""),
  fe("dt",!dt.value?"Choose a date.":"")];
  if(r.includes(false)){document.querySelector(".bad,.err:not(:empty)").scrollIntoView({behavior:"smooth",block:"center"});return}
  const reqs=[];if(tint)reqs.push(`Tinting – ${$("tc").value}, ${$("ts").value}`);
  if(sten)reqs.push("Engine & chassis stencils (technician to get the numbers)");
- if(fuel)reqs.push(`Fuel – ${$("ft").value}, ${$("fl").value} L`);if(seat)reqs.push("Install seat cover");if(mat)reqs.push("Install floor matting");if(wash)reqs.push("Carwashing");if(oth)reqs.push("Other (see notes)");
+ if(fuel)reqs.push(`Fuel – ${$("ft").value}, ${$("fl").value} L`);if(seat)reqs.push("Install seat cover");if(mat)reqs.push("Install floor matting");if(wash)reqs.push("Carwashing");if(oth)reqs.push("Other – "+$("nt").value.trim());
  window._ref=window._ref||("JMC-"+Date.now().toString(36).toUpperCase().slice(-6));const ref=window._ref;
  const veh=[$("vt").value==="Other"?"Other: "+$("vo").value.trim():$("vt").value,$("model").value.trim(),$("var").value.trim(),$("col").value.trim()].filter(Boolean).join(" · ");
- const msg=["JMC NEW VEHICLE REQUEST "+ref,"Requested by: "+$("sm").value.trim()+" ("+$("mob").value.trim()+")","Customer: "+($("cust").value.trim()||"-"),"Vehicle: "+veh,"Conduction sticker: "+U("cs"),"Requests:",...reqs.map(x=>"  - "+x),"Release date: "+dt.value+(dt.value<min3?" (SHORT NOTICE - ACT IMMEDIATELY)":""),"Notes: "+($("nt").value.trim()||"-")].join("\n");
+ const msg=["JMC NEW VEHICLE REQUEST "+ref,"Requested by: "+$("sm").value.trim()+" ("+$("mob").value.trim()+")","Customer: "+($("cust").value.trim()||"-"),"Vehicle: "+veh,"Conduction sticker: "+U("cs"),"Requests:",...reqs.map(x=>"  - "+x),"Release date: "+dt.value+(dt.value<min3?" (SHORT NOTICE - ACT IMMEDIATELY)":"")].join("\n");
+ const data={requestedBy:$("sm").value.trim(),mobile:$("mob").value.trim(),customer:$("cust").value.trim(),type:$("vt").value==="Other"?"Other: "+$("vo").value.trim():$("vt").value,model:$("model").value.trim(),variant:$("var").value.trim(),color:$("col").value.trim(),sticker:U("cs"),requests:reqs,releaseDate:dt.value,shortNotice:dt.value<min3,notes:""};
  const btn=$("send");btn.disabled=true;btn.textContent="Sending…";$("e_send").textContent="";
  let j=null;
- try{const r=await fetch(CONFIG.formEndpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({reference:ref,message:msg})});j=await r.json()}catch(err){j=null}
+ try{const r=await fetch(CONFIG.formEndpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({reference:ref,message:msg,data:data})});j=await r.json()}catch(err){j=null}
  if(!j||!j.ok){btn.disabled=false;btn.textContent="Review & send request";
   $("e_send").textContent=j?"The request was not accepted. Please check your entries and try again.":"Could not confirm that the request was sent. Check your internet connection and try again.";
   return}
